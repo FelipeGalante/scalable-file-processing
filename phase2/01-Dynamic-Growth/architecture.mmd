@@ -1,0 +1,16 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Dynamic Ingestion]
+    service file(logos:aws-s3)[Growing S3 File] in ingest
+    service event(logos:aws-eventbridge)[Object Created Event] in ingest
+
+    group compute(logos:aws-lambda)[Delta Compute]
+    service delta(logos:aws-lambda)[Delta Processor Lambda] in compute
+
+    group state(logos:aws-dynamodb)[State]
+    service ddb(logos:aws-dynamodb)[Per File Running State] in state
+    service logs(logos:aws-cloudwatch)[CloudWatch Logs] in state
+
+    file:R --> L:event
+    event:R --> L:delta
+    delta:R --> L:ddb
+    delta:B --> T:logs

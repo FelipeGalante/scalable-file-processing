@@ -1,0 +1,18 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Ingestion]
+    service file(logos:aws-s3)[Growing S3 File] in ingest
+    service eb(logos:aws-eventbridge)[EventBridge Bus] in ingest
+    service dispatch(logos:aws-lambda)[Dispatcher Lambda] in ingest
+
+    group queue(logos:aws-sqs)[Ordering]
+    service fifo(logos:aws-sqs)[SQS FIFO Message Group By File] in queue
+
+    group compute(logos:aws-lambda)[Delta Compute]
+    service processor(logos:aws-lambda)[Processor Lambda] in compute
+    service ddb(logos:aws-dynamodb)[Running State] in compute
+
+    file:R --> L:eb
+    eb:R --> L:dispatch
+    dispatch:R --> L:fifo
+    fifo:R --> L:processor
+    processor:R --> L:ddb

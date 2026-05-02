@@ -1,0 +1,22 @@
+architecture-beta
+    group ingest(logos:aws-eventbridge)[Ingestion]
+    service eb(logos:aws-eventbridge)[EventBridge] in ingest
+    service dispatch(logos:aws-lambda)[Dispatcher] in ingest
+
+    group queue(logos:aws-sqs)[Ordered Processing]
+    service main(logos:aws-sqs)[Main FIFO Queue] in queue
+    service dlq(logos:aws-sqs)[FIFO DLQ] in queue
+
+    group compute(logos:aws-lambda)[Compute]
+    service processor(logos:aws-lambda)[Processor Lambda] in compute
+    service ddb(logos:aws-dynamodb)[Running State] in compute
+    service alarm(logos:aws-cloudwatch)[DLQ Alarm] in compute
+    service redrive(logos:aws-lambda)[Redrive Tooling] in compute
+
+    eb:R --> L:dispatch
+    dispatch:R --> L:main
+    main:R --> L:processor
+    processor:R --> L:ddb
+    main:B --> T:dlq
+    dlq:R --> L:alarm
+    redrive:T --> B:main

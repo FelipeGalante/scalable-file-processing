@@ -1,0 +1,16 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Dynamic Ingestion]
+    service file(logos:aws-s3)[Growing S3 File] in ingest
+    service event(logos:aws-eventbridge)[Append Event] in ingest
+
+    group compute(logos:aws-lambda)[Concurrent Compute]
+    service occ(logos:aws-lambda)[OCC Delta Lambda] in compute
+
+    group state(logos:aws-dynamodb)[Versioned State]
+    service ddb(logos:aws-dynamodb)[DDB Item With Version] in state
+    service logs(logos:aws-cloudwatch)[Conflict Retry Logs] in state
+
+    file:R --> L:event
+    event:R --> L:occ
+    occ:R --> L:ddb
+    occ:B --> T:logs
