@@ -1,0 +1,20 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Ingestion]
+    service raw(logos:aws-s3)[Raw Upload Bucket] in ingest
+    service event(logos:aws-eventbridge)[Object Created Event] in ingest
+
+    group buffer(logos:aws-sqs)[Micro Batching Buffer]
+    service queue(logos:aws-sqs)[SQS Event Buffer] in buffer
+    service pipe(logos:aws-eventbridge)[EventBridge Pipe Batch Window] in buffer
+
+    group workflow(logos:aws-step-functions)[Pipeline Workflow]
+    service sfn(logos:aws-step-functions)[Step Functions Batch Pipeline] in workflow
+    service glue(logos:aws-glue)[Glue ETL Stage] in workflow
+    service athena(logos:aws-athena)[Athena Aggregation Stage] in workflow
+
+    raw:R --> L:event
+    event:R --> L:queue
+    queue:R --> L:pipe
+    pipe:R --> L:sfn
+    sfn:T --> B:glue
+    sfn:B --> T:athena

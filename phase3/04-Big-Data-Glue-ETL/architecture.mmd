@@ -1,0 +1,18 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Ingestion]
+    service raw(logos:aws-s3)[Raw Data Bucket] in ingest
+    service event(logos:aws-eventbridge)[Upload Event] in ingest
+
+    group orchestration(logos:aws-lambda)[Orchestration]
+    service launcher(logos:aws-lambda)[Glue Launcher Lambda] in orchestration
+    service script(logos:aws-s3)[Glue Script Bucket] in orchestration
+
+    group etl(logos:aws-glue)[Distributed ETL]
+    service glue(logos:aws-glue)[Glue Spark Job] in etl
+    service parquet(logos:aws-s3)[Processed Parquet Bucket] in etl
+
+    raw:R --> L:event
+    event:R --> L:launcher
+    launcher:R --> L:glue
+    script:T --> B:glue
+    glue:R --> L:parquet

@@ -1,0 +1,14 @@
+architecture-beta
+    group storage(logos:aws-s3)[Storage]
+    service data(logos:aws-s3)[Petabyte S3 Dataset] in storage
+
+    group metadata(logos:aws-glue)[Metadata]
+    service catalog(logos:aws-glue)[Glue Catalog Table] in metadata
+
+    group query(logos:aws-athena)[Query]
+    service athena(logos:aws-athena)[Athena SQL Aggregation] in query
+    service results(logos:aws-s3)[S3 Query Results] in query
+
+    data:R --> L:athena
+    catalog:B --> T:athena
+    athena:R --> L:results

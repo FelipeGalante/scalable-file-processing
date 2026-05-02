@@ -1,0 +1,28 @@
+{
+  "name": "athena-petabyte-scale",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "jest",
+    "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand --passWithNoTests test/integration",
+    "cdk": "cdk"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-athena": "^3.1041.0",
+    "@types/aws-lambda": "^8.10.161",
+    "@types/jest": "^30",
+    "@types/node": "^24.10.1",
+    "aws-cdk": "2.1120.0",
+    "aws-lambda": "^1.0.7",
+    "esbuild": "^0.28.0",
+    "jest": "^30",
+    "ts-jest": "^29",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.251.0",
+    "constructs": "^10.5.0"
+  }
+}

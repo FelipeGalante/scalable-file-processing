@@ -1,0 +1,16 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Ingestion]
+    service raw(logos:aws-s3)[Raw Text Bucket] in ingest
+    service event(logos:aws-eventbridge)[Object Created Event] in ingest
+
+    group transform(logos:aws-lambda)[Transformation]
+    service convert(logos:aws-lambda)[Parquet Converter Lambda] in transform
+
+    group query(logos:aws-s3)[Query Zone]
+    service parquet(logos:aws-s3)[Processed Parquet Bucket] in query
+    service athena(logos:aws-athena)[Athena Consumers] in query
+
+    raw:R --> L:event
+    event:R --> L:convert
+    convert:R --> L:parquet
+    parquet:R --> L:athena

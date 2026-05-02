@@ -1,0 +1,18 @@
+architecture-beta
+    group orchestrator(logos:aws-step-functions)[Orchestration]
+    service sfn(logos:aws-step-functions)[Distributed Map State Machine] in orchestrator
+    service manifest(logos:aws-s3)[ResultWriter Manifest] in orchestrator
+
+    group map(logos:aws-lambda)[Map Stage]
+    service mapper(logos:aws-lambda)[Mapper Lambdas] in map
+    service source(logos:aws-s3)[Input File Set] in map
+
+    group reduce(logos:aws-lambda)[Reduce Stage]
+    service reducer(logos:aws-lambda)[Reducer Lambda] in reduce
+    service output(logos:aws-s3)[Global Output Artifact] in reduce
+
+    sfn:R --> L:mapper
+    source:T --> B:mapper
+    mapper:R --> L:manifest
+    manifest:R --> L:reducer
+    reducer:R --> L:output

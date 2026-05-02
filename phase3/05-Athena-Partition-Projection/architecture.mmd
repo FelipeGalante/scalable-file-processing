@@ -1,0 +1,14 @@
+architecture-beta
+    group storage(logos:aws-s3)[Partitioned Storage]
+    service data(logos:aws-s3)[S3 Parquet Year Month Day] in storage
+
+    group metadata(logos:aws-glue)[Metadata Rules]
+    service table(logos:aws-glue)[Glue Table With Projection Config] in metadata
+
+    group query(logos:aws-athena)[Query Engine]
+    service athena(logos:aws-athena)[Athena with Projection] in query
+    service results(logos:aws-s3)[S3 Query Results] in query
+
+    table:R --> L:athena
+    data:R --> L:athena
+    athena:R --> L:results
