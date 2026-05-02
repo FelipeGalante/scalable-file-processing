@@ -1,0 +1,15 @@
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: scalable-file-processing-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,dynamodb,sqs,eventbridge,athena,glue,stepfunctions,sts,iam
+      - AWS_DEFAULT_REGION=us-east-1
+      - DEBUG=${LOCALSTACK_DEBUG:-0}
+      - PERSISTENCE=1
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:-}
+    volumes:
+      - ./.artifacts/localstack/volume:/var/lib/localstack
+      - ./.artifacts/localstack/fixtures:/seed-data

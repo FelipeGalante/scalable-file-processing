@@ -1,0 +1,28 @@
+.artifacts/*
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output and tool caches
+dist/
+**/dist/
+coverage/
+.vite/
+**/.vite/
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Python bytecode and cache directories
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS metadata
+.DS_Store

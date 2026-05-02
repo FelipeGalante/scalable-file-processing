@@ -1,0 +1,21 @@
+{
+  "name": "scalable-file-processing-root",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "localstack:start": "bash ./scripts/localstack-start.sh",
+    "localstack:wait": "bash ./scripts/localstack-wait.sh",
+    "localstack:stop": "bash ./scripts/localstack-stop.sh",
+    "localstack:reset": "bash ./scripts/localstack-reset.sh",
+    "localstack:seed": "bash ./scripts/seed-localstack-s3.sh",
+    "test:integration:all": "bash ./scripts/test-integration-all.sh",
+    "dashboard:dev": "concurrently -k -n api,web \"npm run dashboard:api\" \"npm run dashboard:web\"",
+    "dashboard:api": "npm --prefix apps/dashboard-api run dev",
+    "dashboard:web": "npm --prefix apps/dashboard run dev",
+    "dashboard:ingest": "npm --prefix apps/dashboard-api run ingest",
+    "dashboard:test": "npm --prefix apps/dashboard-api run test && npm --prefix apps/dashboard run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
