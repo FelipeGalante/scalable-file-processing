@@ -1,0 +1,26 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Dynamic Ingestion]
+    service s3files(logos:aws-s3)[Growing File Set] in ingest
+    service eb(logos:aws-eventbridge)[EventBridge] in ingest
+    service dispatch(logos:aws-lambda)[Dispatcher Lambda] in ingest
+
+    group filelane(logos:aws-sqs)[Per File Lane]
+    service fifo(logos:aws-sqs)[File Update FIFO] in filelane
+    service processor(logos:aws-lambda)[File Delta Processor] in filelane
+    service perfile(logos:aws-dynamodb)[Per File State] in filelane
+
+    group globallane(logos:aws-sqs)[Global Lane]
+    service delta(logos:aws-sqs)[Global Delta Queue] in globallane
+    service agg(logos:aws-lambda)[Global Aggregator] in globallane
+    service global(logos:aws-dynamodb)[Global State With Idempotency Keys] in globallane
+    service dlq(logos:aws-sqs)[Aggregator DLQ] in globallane
+
+    s3files:R --> L:eb
+    eb:R --> L:dispatch
+    dispatch:R --> L:fifo
+    fifo:R --> L:processor
+    processor:R --> L:perfile
+    processor:B --> T:delta
+    delta:R --> L:agg
+    agg:R --> L:global
+    agg:B --> T:dlq
