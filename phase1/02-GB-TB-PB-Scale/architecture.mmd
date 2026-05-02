@@ -1,0 +1,22 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Ingestion]
+    service data(logos:aws-s3)[S3 Data Lake] in ingest
+    service trigger(logos:aws-lambda)[Trigger Lambda] in ingest
+
+    group query(logos:aws-athena)[Distributed Query]
+    service glue(logos:aws-glue)[Glue Catalog Table] in query
+    service athena(logos:aws-athena)[Athena Query Engine] in query
+    service results(logos:aws-s3)[S3 Query Results] in query
+
+    group callback(logos:aws-eventbridge)[Async Callback]
+    service eb(logos:aws-eventbridge)[Athena State Event] in callback
+    service result(logos:aws-lambda)[Result Lambda] in callback
+    service logs(logos:aws-cloudwatch)[CloudWatch Logs] in callback
+
+    data:R --> L:trigger
+    trigger:R --> L:athena
+    glue:T --> B:athena
+    athena:R --> L:results
+    athena:B --> T:eb
+    eb:R --> L:result
+    result:R --> L:logs

@@ -1,0 +1,14 @@
+architecture-beta
+    group ingest(logos:aws-s3)[Ingestion]
+    service source(logos:aws-s3)[Static S3 File] in ingest
+    service event(logos:aws-eventbridge)[Object Created Event] in ingest
+
+    group compute(logos:aws-lambda)[Compute]
+    service streamer(logos:aws-lambda)[Stream Parser Lambda] in compute
+
+    group ops(logos:aws-cloudwatch)[Observability]
+    service logs(logos:aws-cloudwatch)[CloudWatch Logs] in ops
+
+    source:R --> L:event
+    event:R --> L:streamer
+    streamer:R --> L:logs
