@@ -1,0 +1,31 @@
+architecture-beta
+    group ingress(logos:aws-s3)[Ingress]
+    service s3(logos:aws-s3)[Growing S3 File Set] in ingress
+    service router(logos:aws-lambda)[Smart Router] in ingress
+
+    group fast(logos:aws-sqs)[Fast Lane]
+    service fastq(logos:aws-sqs)[Fast FIFO Queue] in fast
+    service fastp(logos:aws-lambda)[Fast Delta Processor] in fast
+
+    group heavy(logos:aws-step-functions)[Heavy Lane]
+    service hstate(logos:aws-step-functions)[Distributed Map State Machine] in heavy
+    service mapper(logos:aws-lambda)[Heavy Mapper Lambdas] in heavy
+    service reducer(logos:aws-lambda)[Heavy Reducer Lambda] in heavy
+    service manifest(logos:aws-s3)[Map Result Manifest] in heavy
+
+    group global(logos:aws-sqs)[Global Aggregation]
+    service gq(logos:aws-sqs)[Unified Delta Queue] in global
+    service agg(logos:aws-lambda)[Global Aggregator] in global
+    service ddb(logos:aws-dynamodb)[Global State With Idempotency] in global
+
+    s3:R --> L:router
+    router:T --> B:fastq
+    router:B --> T:hstate
+    fastq:R --> L:fastp
+    fastp:R --> L:gq
+    hstate:R --> L:mapper
+    mapper:R --> L:manifest
+    manifest:R --> L:reducer
+    reducer:R --> L:gq
+    gq:R --> L:agg
+    agg:R --> L:ddb
